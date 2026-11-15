@@ -30,7 +30,12 @@ app.use(
     },
   })
 );
-app.use(express.json({ limit: '1mb' }));
+// inflate: false -- no Wolfpack client sends compressed request bodies, so
+// Content-Encoding'd bodies are rejected (415) before any decompression
+// stream exists. Defense in depth for GHSA-27r3-jxmh-p828 (body-parser
+// < 2.4.0 left a finished decoder piped with no error listener, letting a
+// crafted compressed body crash the process); body-parser is also >= 2.4.0.
+app.use(express.json({ limit: '1mb', inflate: false }));
 
 app.get('/health', (req, res) => res.json({ status: 'ok' }));
 
