@@ -1,4 +1,5 @@
 import prisma from '../lib/prisma.js';
+import { isValidSpotifyId } from '../lib/urlValidation.js';
 
 function parseId(raw) {
   const id = Number(raw);
@@ -30,6 +31,11 @@ function validateRadioTrackBody(body, { partial = false } = {}) {
       data.spotifyTrackId = null;
     } else if (typeof body.spotifyTrackId !== 'string') {
       errors.push('spotifyTrackId must be a string');
+    } else if (body.spotifyTrackId.trim() === '') {
+      data.spotifyTrackId = null;
+    } else if (!isValidSpotifyId(body.spotifyTrackId.trim())) {
+      // Interpolated into an open.spotify.com embed path -- IDs only.
+      errors.push('spotifyTrackId must be a 22-character Spotify track ID');
     } else {
       data.spotifyTrackId = body.spotifyTrackId.trim();
     }

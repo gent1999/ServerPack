@@ -5,8 +5,15 @@ import authRoutes from './routes/authRoutes.js';
 import { adminArticleRoutes, publicArticleRoutes } from './routes/articleRoutes.js';
 import { adminArtistRoutes, publicArtistRoutes } from './routes/artistRoutes.js';
 import { adminRadioTrackRoutes, publicRadioTrackRoutes } from './routes/radioTrackRoutes.js';
+import { applyTrustProxy } from './lib/trustProxy.js';
 
 const app = express();
+
+// Trust X-Forwarded-For ONLY from the known reverse proxy (TRUST_PROXY: an
+// explicit IP/CIDR list, e.g. the Wolfpack nginx container's fixed address),
+// so req.ip -- and the per-IP login rate limit -- reflect the real visitor.
+// Unset = Express default (no proxy trusted). Invalid values abort startup.
+applyTrustProxy(app);
 
 const allowedOrigins = ['http://localhost:5173', process.env.FRONTEND_URL].filter(Boolean);
 

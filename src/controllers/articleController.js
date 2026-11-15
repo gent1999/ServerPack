@@ -1,5 +1,6 @@
 import prisma from '../lib/prisma.js';
 import { generateUniqueSlug } from '../utils/slugify.js';
+import { validateOptionalUrl } from '../lib/urlValidation.js';
 
 function parseId(raw) {
   const id = Number(raw);
@@ -42,16 +43,14 @@ function validateArticleBody(body, { partial = false } = {}) {
     }
   }
 
-  for (const field of ['imageUrl', 'spotifyUrl', 'soundcloudUrl', 'youtubeUrl']) {
+  // spotifyUrl is rendered inside an <iframe>, so it must be a real Spotify
+  // link (https, exact host allowlist); the rest must be plain http(s) URLs.
+  for (const [field, kind] of [['imageUrl', 'http'], ['spotifyUrl', 'spotify'], ['soundcloudUrl', 'http'], ['youtubeUrl', 'http']]) {
     if (body[field] === undefined) continue;
 
-    if (body[field] === null || body[field] === '') {
-      data[field] = null;
-    } else if (typeof body[field] !== 'string') {
-      errors.push(`${field} must be a string`);
-    } else {
-      data[field] = body[field].trim();
-    }
+    const result = validateOptionalUrl(field, body[field], kind);
+    if (result.error) errors.push(result.error);
+    else data[field] = result.value;
   }
 
   return { errors, data };

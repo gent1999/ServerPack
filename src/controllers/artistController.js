@@ -1,5 +1,6 @@
 import prisma from '../lib/prisma.js';
 import { generateUniqueSlug } from '../utils/slugify.js';
+import { validateOptionalUrl } from '../lib/urlValidation.js';
 
 const URL_FIELDS = ['imageUrl', 'spotifyUrl', 'soundcloudUrl', 'youtubeUrl', 'geniusUrl', 'appleMusicUrl'];
 
@@ -36,16 +37,14 @@ function validateArtistBody(body, { partial = false } = {}) {
     }
   }
 
+  // Artist links are rendered as <a href> / <img src> (never embedded), so
+  // they only need to be absolute http(s) URLs -- no javascript:, data:, etc.
   for (const field of URL_FIELDS) {
     if (body[field] === undefined) continue;
 
-    if (body[field] === null || body[field] === '') {
-      data[field] = null;
-    } else if (typeof body[field] !== 'string') {
-      errors.push(`${field} must be a string`);
-    } else {
-      data[field] = body[field].trim();
-    }
+    const result = validateOptionalUrl(field, body[field], 'http');
+    if (result.error) errors.push(result.error);
+    else data[field] = result.value;
   }
 
   return { errors, data };
