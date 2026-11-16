@@ -6,6 +6,7 @@ import { adminArticleRoutes, publicArticleRoutes } from './routes/articleRoutes.
 import { adminArtistRoutes, publicArtistRoutes } from './routes/artistRoutes.js';
 import { adminRadioTrackRoutes, publicRadioTrackRoutes } from './routes/radioTrackRoutes.js';
 import { applyTrustProxy } from './lib/trustProxy.js';
+import { parseAllowedOrigins } from './lib/allowedOrigins.js';
 
 const app = express();
 
@@ -15,7 +16,8 @@ const app = express();
 // Unset = Express default (no proxy trusted). Invalid values abort startup.
 applyTrustProxy(app);
 
-const allowedOrigins = ['http://localhost:5173', process.env.FRONTEND_URL].filter(Boolean);
+// FRONTEND_URL: one origin or a comma-separated list (see lib/allowedOrigins.js).
+const allowedOrigins = ['http://localhost:5173', ...parseAllowedOrigins(process.env.FRONTEND_URL)];
 
 app.use(helmet());
 app.use(
