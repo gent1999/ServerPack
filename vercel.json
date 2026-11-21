@@ -1,4 +1,10 @@
 {
+  "git": {
+    "deploymentEnabled": {
+      "security/body-parser-dos": false,
+      "security/login-ratelimit-and-xss": false
+    }
+  },
   "rewrites": [
     { "source": "/(.*)", "destination": "/api" }
   ]
